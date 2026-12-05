@@ -1,4 +1,4 @@
-From d4b78d430f852a7f1eb2c5d07241bbc358f10b85 Mon Sep 17 00:00:00 2001
+From 01df771553d05ddc7cd5dc6e48a87753981afe67 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Thu, 1 Oct 2026 01:48:15 +0800
 Subject: [PATCH 1/7] fix(desktop): drop the linux libvips copies bundled with
@@ -13,7 +13,7 @@ Assisted-by: CodeBuddy:DeepSeek-V4.1-Flash
  1 file changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/apps/desktop/scripts/prepare-dsh.ts b/apps/desktop/scripts/prepare-dsh.ts
-index be3c10816d..c0130b2935 100644
+index 5f40833337..448308bdae 100644
 --- a/apps/desktop/scripts/prepare-dsh.ts
 +++ b/apps/desktop/scripts/prepare-dsh.ts
 @@ -4,7 +4,7 @@ import { resolveMacOSSignatureCacheDirectory } from './macos-signature-cache-dir
@@ -25,7 +25,7 @@ index be3c10816d..c0130b2935 100644
  import { tmpdir } from 'node:os'
  import { delimiter, join, relative, resolve } from 'node:path'
  import { desktopNodeEnvironment } from '../src/node-environment.ts'
-@@ -156,6 +156,14 @@ async function main(): Promise<void> {
+@@ -157,6 +157,14 @@ async function main(): Promise<void> {
        name: '@deepseek-ai/dsh-desktop-runtime', private: true, version: release.version, type: 'module',
        dependencies: Object.fromEntries(packageSet.packages.map(entry => [entry.name, entry.version])),
      }, undefined, 2)}\n`)
@@ -44,7 +44,7 @@ index be3c10816d..c0130b2935 100644
 2.53.0
 
 
-From 4b82e17a04aa2a121db54492728063c733444aab Mon Sep 17 00:00:00 2001
+From c6ef5a4c7242f0c72af7b705516dff10047ff90e Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Thu, 1 Oct 2026 01:48:20 +0800
 Subject: [PATCH 2/7] fix(desktop): make the landlock sandbox work from the
@@ -70,7 +70,7 @@ Assisted-by: CodeBuddy:DeepSeek-V4.1-Flash
  2 files changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
-index 3478a30167..dd4364377b 100644
+index 3d820102e0..00ad7cf74f 100644
 --- a/apps/desktop/scripts/electron-builder-config.mjs
 +++ b/apps/desktop/scripts/electron-builder-config.mjs
 @@ -80,6 +80,7 @@ export function createElectronBuilderConfig(
@@ -80,12 +80,12 @@ index 3478a30167..dd4364377b 100644
 +    '**/bin/landlock-run',
      // LaunchServices opens the Computer Use helper as an application, so every file of its bundles stays on disk.
      // Both architectures ship: they form one notarized payload whose manifest staging verifies as a whole.
-     '**/node_modules/@deepseek-ai/dsh-cua-macos/native/bin/**/*']
+     '**/node_modules/@deepseek-ai/dsh-cua-macos/native/bin/**/*',
 diff --git a/packages/sandbox/sandbox-local/src/index.ts b/packages/sandbox/sandbox-local/src/index.ts
-index af8dae004f..911290185f 100644
+index 48e24131a2..a34c0e6bed 100644
 --- a/packages/sandbox/sandbox-local/src/index.ts
 +++ b/packages/sandbox/sandbox-local/src/index.ts
-@@ -595,7 +595,8 @@ export class LocalSandboxProvider extends SandboxProvider {
+@@ -596,7 +596,8 @@ export class LocalSandboxProvider extends SandboxProvider {
  
    /** The Landlock launcher to probe and exec (test hook over the resolved one). */
    private landlockLauncher(): string {
@@ -99,7 +99,7 @@ index af8dae004f..911290185f 100644
 2.53.0
 
 
-From 360979970060048c162c93bb06b2995ab90310a5 Mon Sep 17 00:00:00 2001
+From 8e160fc34beb9e0a9cd33ebf692b74e92eb96f81 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Sat, 10 Oct 2026 15:07:20 +0800
 Subject: [PATCH 3/7] feat(desktop): enable hidden titlebar with overlay for
@@ -116,7 +116,7 @@ Assisted-by: Trae:DeepSeek-V4-Pro
  2 files changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/apps/desktop/src/main.ts b/apps/desktop/src/main.ts
-index c90a1101df..3d0c0d2309 100644
+index 8453e33dfd..16406347fd 100644
 --- a/apps/desktop/src/main.ts
 +++ b/apps/desktop/src/main.ts
 @@ -272,7 +272,7 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
@@ -128,7 +128,7 @@ index c90a1101df..3d0c0d2309 100644
        backgroundColor: chromeFallbackFill(),
        titleBarStyle: 'hidden' as const,
        titleBarOverlay: { height: WINDOWS_TITLEBAR_HEIGHT, color: chromeFallbackFill(),
-@@ -303,7 +303,7 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
+@@ -306,7 +306,7 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
      if (['http:', 'https:'].includes(new URL(url).protocol)) void shell.openExternal(url)
      return { action: 'deny' }
    })
@@ -137,7 +137,7 @@ index c90a1101df..3d0c0d2309 100644
      // Fullscreen hides native window controls; overlays drop their caption clearance.
      const sendFullscreen = (): void => {
        if (!window.isDestroyed()) window.webContents.send(DESKTOP_IPC.windowFullscreen, window.isFullScreen())
-@@ -1338,7 +1338,7 @@ async function main(): Promise<void> {
+@@ -1354,7 +1354,7 @@ async function main(): Promise<void> {
      ...(process.platform === 'win32' ? { icon: nativeImage.createFromPath(trayIconPath) } : {}),
    })
  
@@ -163,7 +163,7 @@ index 5b9ed75661..ac92a33672 100644
 2.53.0
 
 
-From 39de52147232bedc6aba121262a7054cae338f98 Mon Sep 17 00:00:00 2001
+From 65a0f78db9b1bea7a811f9843566aa5ff5202abf Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Sun, 11 Oct 2026 03:40:19 +0800
 Subject: [PATCH 4/7] feat(desktop): enable system tray icon on Linux
@@ -180,10 +180,10 @@ Assisted-by: Trae:DeepSeek-V4-Pro
  1 file changed, 4 insertions(+), 3 deletions(-)
 
 diff --git a/apps/desktop/src/main.ts b/apps/desktop/src/main.ts
-index 3d0c0d2309..9a465d55ae 100644
+index 16406347fd..680fa52582 100644
 --- a/apps/desktop/src/main.ts
 +++ b/apps/desktop/src/main.ts
-@@ -1313,15 +1313,16 @@ async function main(): Promise<void> {
+@@ -1329,15 +1329,16 @@ async function main(): Promise<void> {
      tray?.relabel()
    }
    refreshApplicationMenu()
@@ -207,7 +207,7 @@ index 3d0c0d2309..9a465d55ae 100644
 2.53.0
 
 
-From 85a4d083e4d0a47903b1df1315cdf010a4878324 Mon Sep 17 00:00:00 2001
+From b6a3737d599d65a5d1021cfe196ead3d059a0950 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Wed, 7 Oct 2026 05:43:36 +0800
 Subject: [PATCH 5/7] fix(desktop): skip auto-update feed and mandatory policy
@@ -238,7 +238,7 @@ index d301ac4b31..274722681e 100644
    if (target.platform === 'darwin') resolveMacOSPackageSettings(environment)
    else resolveWindowsPackageSettings(environment)
 diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
-index dd4364377b..0722bc2ee0 100644
+index 00ad7cf74f..308d61e02d 100644
 --- a/apps/desktop/scripts/electron-builder-config.mjs
 +++ b/apps/desktop/scripts/electron-builder-config.mjs
 @@ -68,7 +68,7 @@ export function createElectronBuilderConfig(
@@ -251,7 +251,7 @@ index dd4364377b..0722bc2ee0 100644
    const macOSSigning = packagesMacOS && !unsigned ? resolveMacOSSigningEnvironment(env) : undefined
    if (packagesMacOS && !unsigned && !skipNotarization) resolveMacOSNotarizationEnvironment(env)
 diff --git a/apps/desktop/scripts/package-target.ts b/apps/desktop/scripts/package-target.ts
-index b0a8e7fbc9..195721de78 100644
+index 1dffd14e89..374b01c5f7 100644
 --- a/apps/desktop/scripts/package-target.ts
 +++ b/apps/desktop/scripts/package-target.ts
 @@ -250,7 +250,7 @@ export function parseDesktopPackageInvocation(
@@ -267,7 +267,7 @@ index b0a8e7fbc9..195721de78 100644
 2.53.0
 
 
-From 2615ba078ed2a4d0693d1be46a56f465c60ec9eb Mon Sep 17 00:00:00 2001
+From 7ac91c3a328987a889ba35ae8ac6472184fb2896 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Fri, 20 Nov 2026 04:40:45 +0800
 Subject: [PATCH 6/7] feat(desktop): check Flatpak updates through the Flatpak
@@ -280,14 +280,14 @@ flatpak update: the sandbox never downloads, installs or restarts itself.
 
 Assisted-by: CodeBuddy:DeepSeek-V4.1-Flash
 ---
- apps/desktop/src/main.ts               |  17 ++
- apps/desktop/src/update-coordinator.ts |  17 ++
- apps/desktop/src/update-flatpak.ts     | 402 +++++++++++++++++++++++++
- 3 files changed, 436 insertions(+)
+ apps/desktop/src/main.ts               |  17 +
+ apps/desktop/src/update-coordinator.ts |  17 +
+ apps/desktop/src/update-flatpak.ts     | 409 +++++++++++++++++++++++++
+ 3 files changed, 443 insertions(+)
  create mode 100644 apps/desktop/src/update-flatpak.ts
 
 diff --git a/apps/desktop/src/main.ts b/apps/desktop/src/main.ts
-index 9a465d55ae..6f2f02cf25 100644
+index 680fa52582..82078f5130 100644
 --- a/apps/desktop/src/main.ts
 +++ b/apps/desktop/src/main.ts
 @@ -53,6 +53,7 @@ import { openWelcomeWindow } from './welcome-window.ts'
@@ -298,7 +298,7 @@ index 9a465d55ae..6f2f02cf25 100644
  import { DesktopUpdatePreparationError } from './update-error.ts'
  import { DesktopUpdateSchedule, resolveDesktopUpdateScheduleConfig } from './update-schedule.ts'
  import { desktopUpdateErrorSummary, presentDesktopUpdate } from './update-presentation.ts'
-@@ -800,6 +801,12 @@ async function main(): Promise<void> {
+@@ -805,6 +806,12 @@ async function main(): Promise<void> {
    )
  
    if (initialChannel.kind === 'error') updates.suspendConfiguration(initialChannel.error.path)
@@ -311,7 +311,7 @@ index 9a465d55ae..6f2f02cf25 100644
    const publishChannel = (state: DesktopChannelState): DesktopChannelState => {
      channelState = state
      for (const window of BrowserWindow.getAllWindows()) {
-@@ -1074,8 +1081,17 @@ async function main(): Promise<void> {
+@@ -1090,8 +1097,17 @@ async function main(): Promise<void> {
  
    let promptOperation: Promise<void> | undefined
    let policyAuthenticationQueued = false
@@ -329,7 +329,7 @@ index 9a465d55ae..6f2f02cf25 100644
      if (channelState?.error !== undefined) {
        return showConfigurationError()
      }
-@@ -1222,6 +1238,7 @@ async function main(): Promise<void> {
+@@ -1238,6 +1254,7 @@ async function main(): Promise<void> {
    app.on('will-quit', () => {
      updateSchedule.dispose()
      powerMonitor.off('resume', automaticCheck)
@@ -388,10 +388,10 @@ index c29e4783bb..d3cbecea33 100644
        this.assertLive()
 diff --git a/apps/desktop/src/update-flatpak.ts b/apps/desktop/src/update-flatpak.ts
 new file mode 100644
-index 0000000000..803413a24c
+index 0000000000..b58f16101e
 --- /dev/null
 +++ b/apps/desktop/src/update-flatpak.ts
-@@ -0,0 +1,402 @@
+@@ -0,0 +1,409 @@
 +/** Flatpak portal update announcements; installing the update stays the host's job. */
 +
 +import { existsSync } from 'node:fs'
@@ -658,10 +658,14 @@ index 0000000000..803413a24c
 +      console.error('desktop update: no session bus address')
 +      return
 +    }
++    console.log('desktop update: connecting to the session bus', path)
 +    const socket = createConnection({ path })
 +    this.socket = socket
-+    socket.on('error', (error: unknown) => { console.error('desktop update: flatpak portal unavailable', error) })
-+    socket.on('close', () => { this.stop() })
++    socket.on('error', (error: unknown) => { console.error('desktop update: session bus connection error', error) })
++    socket.on('close', () => {
++      console.error('desktop update: session bus connection closed')
++      this.stop()
++    })
 +    socket.on('connect', () => { socket.write(Buffer.from([0])); socket.write(this.authLine()) })
 +    socket.on('data', (chunk: Buffer) => { this.receive(chunk) })
 +    this.timer = setTimeout(() => {
@@ -683,6 +687,7 @@ index 0000000000..803413a24c
 +  }
 +
 +  private stop(): void {
++    console.log('desktop update: stopped watching flatpak updates')
 +    this.closed = true
 +    if (this.timer !== undefined) clearTimeout(this.timer)
 +    this.timer = undefined
@@ -742,6 +747,8 @@ index 0000000000..803413a24c
 +    }
 +    const previous = this.info
 +    if (previous !== undefined && previous.local === info.local && previous.remote === info.remote) return
++    console.log('desktop update: flatpak reports update state',
++      info.local ?? 'unknown', info.remote ?? 'unknown')
 +    this.info = info
 +    this.onUpdate()
 +  }
@@ -798,7 +805,7 @@ index 0000000000..803413a24c
 2.53.0
 
 
-From 81289c57b822753b4a8e0f4c8e316bf2c8d4122c Mon Sep 17 00:00:00 2001
+From 6b9e13ed0fc7ba2174e4b1bfab62b4ac9875ee2d Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Wed, 7 Oct 2026 04:17:33 +0800
 Subject: [PATCH 7/7] feat(desktop): add the linux-x64 packaging target
@@ -823,7 +830,7 @@ Assisted-by: CodeBuddy:Auto
  15 files changed, 43 insertions(+), 21 deletions(-)
 
 diff --git a/apps/desktop-publisher/src/desktop-auto-update-environment.d.mts b/apps/desktop-publisher/src/desktop-auto-update-environment.d.mts
-index 08bfde219a..8ba9dead7a 100644
+index f32545acbb..93d5f2e8dc 100644
 --- a/apps/desktop-publisher/src/desktop-auto-update-environment.d.mts
 +++ b/apps/desktop-publisher/src/desktop-auto-update-environment.d.mts
 @@ -5,7 +5,7 @@ export const DESKTOP_AUTO_UPDATE_ENV: 'DSH_DESKTOP_AUTO_UPDATE_ENV'
@@ -836,7 +843,7 @@ index 08bfde219a..8ba9dead7a 100644
  /**
   * Name the fixed installer object shared by uploading and cache refresh.
 diff --git a/apps/desktop-publisher/src/desktop-auto-update-environment.mjs b/apps/desktop-publisher/src/desktop-auto-update-environment.mjs
-index d7d2febf39..438cb2d750 100644
+index b9d2aa0edf..a9b2ff6a60 100644
 --- a/apps/desktop-publisher/src/desktop-auto-update-environment.mjs
 +++ b/apps/desktop-publisher/src/desktop-auto-update-environment.mjs
 @@ -33,7 +33,7 @@ const UPDATE_ENVIRONMENTS = {
@@ -862,11 +869,11 @@ index 3270b99b25..2e8a271e64 100644
  /** Machine labels are unique; a scalar target is shorthand for a one-element target list. */
  export const desktopPublishRunnersSchema = z.record(z.string(), z.object({
 diff --git a/apps/desktop-publisher/src/desktop-release-store.ts b/apps/desktop-publisher/src/desktop-release-store.ts
-index ae7915443c..eef2751004 100644
+index 13bbb19a85..4f82b1ae2f 100644
 --- a/apps/desktop-publisher/src/desktop-release-store.ts
 +++ b/apps/desktop-publisher/src/desktop-release-store.ts
 @@ -17,7 +17,7 @@ const sourceSchema = z.strictObject({
-   channel: z.enum(['nightly', 'stable']),
+   channel: z.enum(['nightly', 'stable', 'develop']),
    runnerName: z.string().min(1),
    // Storage accepts every Desktop target; CI routing separately limits currently provisioned platforms.
 -  target: z.enum(['mac-arm64', 'mac-x64', 'win-x64']),
@@ -965,7 +972,7 @@ index da0f06a8ec..176f91982a 100644
  ): Promise<void> {
    const failures = await probeDesktopToolchain(platform, environment)
 diff --git a/apps/desktop/scripts/desktop-upload-plan.ts b/apps/desktop/scripts/desktop-upload-plan.ts
-index 00e59206c2..2d7a39f100 100644
+index e98ed1d415..6005ca0e37 100644
 --- a/apps/desktop/scripts/desktop-upload-plan.ts
 +++ b/apps/desktop/scripts/desktop-upload-plan.ts
 @@ -21,6 +21,7 @@ export type { DesktopUploadArtifact, DesktopUploadPlan } from '@deepseek-ai/dsh-
@@ -977,10 +984,10 @@ index 00e59206c2..2d7a39f100 100644
    'mac-x64': { platform: 'darwin', arch: 'x64', os: 'mac' },
    'win-x64': { platform: 'win32', arch: 'x64', os: 'win' },
 diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
-index 0722bc2ee0..86b81f3af0 100644
+index 308d61e02d..e6313f5330 100644
 --- a/apps/desktop/scripts/electron-builder-config.mjs
 +++ b/apps/desktop/scripts/electron-builder-config.mjs
-@@ -119,6 +119,7 @@ export function createElectronBuilderConfig(
+@@ -122,6 +122,7 @@ export function createElectronBuilderConfig(
        ...(policy === undefined ? {} : { dshMandatoryUpdatePolicy: policy }),
        ...buildVersion === productVersion ? {} : { version: buildVersion },
        ...packaged === undefined ? {} : { dshBuildCommit: packaged.commit, dshBuildDirty: packaged.dirty },
@@ -988,7 +995,7 @@ index 0722bc2ee0..86b81f3af0 100644
      },
      productName: 'DeepSeek Harness',
      // The default copyright uses author.name; this line names the product instead.
-@@ -261,6 +262,8 @@ export function createElectronBuilderConfig(
+@@ -264,6 +265,8 @@ export function createElectronBuilderConfig(
      },
      linux: {
        category: 'Development',
@@ -998,7 +1005,7 @@ index 0722bc2ee0..86b81f3af0 100644
      },
      nsis: {
 diff --git a/apps/desktop/scripts/package-target.ts b/apps/desktop/scripts/package-target.ts
-index 195721de78..242d6b11ba 100644
+index 374b01c5f7..cd15017669 100644
 --- a/apps/desktop/scripts/package-target.ts
 +++ b/apps/desktop/scripts/package-target.ts
 @@ -48,14 +48,14 @@ const DESKTOP_UPLOAD_CREDENTIAL_ENV_NAMES = new Set([
@@ -1056,10 +1063,10 @@ index 195721de78..242d6b11ba 100644
      success = true
    } catch (error) {
 diff --git a/apps/desktop/scripts/prepare-dsh.ts b/apps/desktop/scripts/prepare-dsh.ts
-index c0130b2935..313f8cbf71 100644
+index 448308bdae..c526fed89d 100644
 --- a/apps/desktop/scripts/prepare-dsh.ts
 +++ b/apps/desktop/scripts/prepare-dsh.ts
-@@ -45,7 +45,8 @@ const STORE_ROOT = BUILD_PATHS.pnpmStore
+@@ -46,7 +46,8 @@ const STORE_ROOT = BUILD_PATHS.pnpmStore
  const RUNTIME_ROOT = BUILD_PATHS.runtime
  const PNPM_BUILD_STATE = BUILD_PATHS.dshPnpm
  const PACKAGE_SET_ROOT = BUILD_PATHS.packageSet
