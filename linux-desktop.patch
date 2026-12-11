@@ -1,53 +1,7 @@
-From 5f897442afc939ffd1716ec5abedac3441480846 Mon Sep 17 00:00:00 2001
-From: Shengjing Zhu <i@zhsj.me>
-Date: Thu, 1 Oct 2026 01:48:15 +0800
-Subject: [PATCH 1/5] fix(desktop): drop the linux libvips copies bundled with
- sharp
-
-The Flatpak runtime provides libvips, so the copies sharp ships for Linux
-would only shadow the runtime one.
-
-Assisted-by: CodeBuddy:DeepSeek-V4.1-Flash
----
- apps/desktop/scripts/prepare-dsh.ts | 10 +++++++++-
- 1 file changed, 9 insertions(+), 1 deletion(-)
-
-diff --git a/apps/desktop/scripts/prepare-dsh.ts b/apps/desktop/scripts/prepare-dsh.ts
-index f1acddb8a8..a8ae5dc31f 100644
---- a/apps/desktop/scripts/prepare-dsh.ts
-+++ b/apps/desktop/scripts/prepare-dsh.ts
-@@ -4,7 +4,7 @@ import { resolveMacOSSignatureCacheDirectory } from './macos-signature-cache-dir
- import { packagingStep } from './packaging-step.mjs'
- import { spawn } from 'node:child_process'
- import { createHash } from 'node:crypto'
--import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
- import { tmpdir } from 'node:os'
- import { delimiter, join, relative, resolve } from 'node:path'
- import { desktopNodeEnvironment } from '../src/node-environment.ts'
-@@ -166,6 +166,14 @@ async function main(): Promise<void> {
-       name: '@deepseek-ai/dsh-desktop-runtime', private: true, version: release.version, type: 'module',
-       dependencies: Object.fromEntries(packageSet.packages.map(entry => [entry.name, entry.version])),
-     }, undefined, 2)}\n`)
-+    // The Flatpak runtime provides libvips; drop the copies sharp would load instead.
-+    if (target.platform === 'linux') {
-+      await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:linux-adjustments', async () => {
-+        for (const name of readdirSync(join(DSH_OUTPUT_ROOT, 'node_modules', '@img'))) {
-+          if (name.startsWith('sharp-libvips-linux')) rmSync(join(DSH_OUTPUT_ROOT, 'node_modules', '@img', name), { recursive: true, force: true })
-+        }
-+      })
-+    }
-     for (const file of DESKTOP_HOST_RUNTIME_FILES) {
-       if (!existsSync(join(DSH_OUTPUT_ROOT, 'node_modules', DESKTOP_HOST_PACKAGE, file))) {
-         throw new Error(`desktop runtime: missing private Host file ${file}`)
--- 
-2.53.0
-
-
-From ba76d12a45b6088b85d43ec8d6ca5fd0a8e55962 Mon Sep 17 00:00:00 2001
+From 95a583b1fa1b3faf3d4045ea5b3efa138ac6acc2 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Thu, 1 Oct 2026 01:48:20 +0800
-Subject: [PATCH 2/5] fix(desktop): make the landlock sandbox work from the
+Subject: [PATCH 1/4] fix(desktop): make the landlock sandbox work from the
  packaged app
 
 The ASAR archive stays read-only and Electron rewrites ASAR paths only for
@@ -99,10 +53,10 @@ index 440f98342f..7a4e55a32d 100644
 2.53.0
 
 
-From 8362e2bca27ecc617377bfc86a0e8997803cb65b Mon Sep 17 00:00:00 2001
+From 277c2b21d74a82b8477822c79f83754f510d495e Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Sat, 10 Oct 2026 15:07:20 +0800
-Subject: [PATCH 3/5] feat(desktop): enable hidden titlebar with overlay for
+Subject: [PATCH 2/4] feat(desktop): enable hidden titlebar with overlay for
  Linux desktop
 
 Apply Windows-style titleBarStyle 'hidden' with titleBarOverlay
@@ -163,10 +117,10 @@ index 5b9ed75661..ac92a33672 100644
 2.53.0
 
 
-From c1f9250686a6d842d4c69f94cd3e6f83fd83c3d0 Mon Sep 17 00:00:00 2001
+From 89e9f4d01c50e7d8513ae06c8a0ab7d718cba826 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Sun, 11 Oct 2026 03:40:19 +0800
-Subject: [PATCH 4/5] feat(desktop): enable system tray icon on Linux
+Subject: [PATCH 3/4] feat(desktop): enable system tray icon on Linux
 
 Extend the DesktopTray from Windows-only to all non-macOS platforms so
 the tray icon is always present on Linux as well.  Use icon.png for
@@ -207,10 +161,10 @@ index 552c066e9b..b6d8cc290a 100644
 2.53.0
 
 
-From 6c21cfac46d2574564674d01f5c526a4b53f2e98 Mon Sep 17 00:00:00 2001
+From de0e7272aa3f4be966ef797355214eba8714bfc4 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Fri, 20 Nov 2026 04:40:45 +0800
-Subject: [PATCH 5/5] feat(desktop): check Flatpak updates through the Flatpak
+Subject: [PATCH 4/4] feat(desktop): check Flatpak updates through the Flatpak
  portal
 
 Linux ships without an update feed, so the check prompt had nothing to
