@@ -12,6 +12,8 @@
 
 `com.deepseek.harness.yml` 是唯一构建入口，具体配置（runtime 版本、finish-args、模块结构、CI 流程）以其实际内容为准，本文档不重复。
 
+打包命令必须带 `--unsigned`（`package:dir -- --unsigned`）：上游只在 unsigned 路径下关闭更新 feed 与 mandatory policy 配置、按本地 profile 构建，产物落在 `unsigned-artifacts/linux-unpacked`；不带该参数会要求 `.env.linux` 里的 feed/policy 配置，产物路径也会变。
+
 ## 构建与验证
 
 改完 manifest 或补丁后**必须实际构建一次**（上游产物路径、runtime 准备脚本、补丁都可能失效）：
@@ -41,7 +43,7 @@ python3 update_release.py
 - 若 metainfo 的 `<releases>` 中没有该版本，则插入到最前面（版本名为去掉 `dsh-v` 前缀的 tag）
 - 找不到 manifest 中的 tag/commit 模式会直接报错退出
 
-升级后必须实际构建一次：`package:dir` 产物路径、runtime 准备脚本、补丁都可能随上游变化。
+升级后必须实际构建一次：`package:dir -- --unsigned` 的产物路径、runtime 准备脚本、补丁都可能随上游变化。
 
 ## 补丁管理
 
