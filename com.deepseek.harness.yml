@@ -57,8 +57,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/deepseek-ai/deepseek-harness.git
-        tag: dsh-v0.3.0-rc.1
-        commit: bb6cdc38265d7e445b9ae6e18ff025cc918a9b87
+        tag: dsh-v0.3.0-rc.2
+        commit: 3c8592f5417a5cb74e52832ac656260f3a3b58ee
         dest: deepseek-harness
       - type: patch
         paths:
@@ -121,8 +121,8 @@ modules:
       - install -Dm755 bin/glab ${FLATPAK_DEST}/bin/glab
     sources:
       - type: archive
-        url: https://gitlab.com/gitlab-org/cli/-/releases/v1.138.0/downloads/glab_1.138.0_linux_amd64.tar.gz
-        sha256: e05114f037d4d93a80003c410473c271421808c2939163d490fc30d4107d9971
+        url: https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_linux_amd64.tar.gz
+        sha256: 29450bcad663009f2d8ba8cd22ecf0898ab57b78e73ec4761bdf3d957665c0ba
         strip-components: 0
         only-arches:
           - x86_64
