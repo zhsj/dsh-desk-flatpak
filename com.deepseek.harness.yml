@@ -57,8 +57,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/deepseek-ai/deepseek-harness.git
-        tag: dsh-v0.3.0-rc.3
-        commit: 181d6850adc0aee018af2e4d66def7f42f23e3be
+        tag: dsh-v0.3.0-rc.4
+        commit: 22a53e17f6b4c38096bfa655da76c46f2f9887b3
         dest: deepseek-harness
       - type: patch
         paths:
@@ -109,8 +109,8 @@ modules:
       - install -Dm755 bin/gh ${FLATPAK_DEST}/bin/gh
     sources:
       - type: archive
-        url: https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz
-        sha256: 3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270
+        url: https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz
+        sha256: 09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
         strip-components: 1
         only-arches:
           - x86_64
