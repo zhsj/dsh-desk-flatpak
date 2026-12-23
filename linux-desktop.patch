@@ -1,115 +1,7 @@
-From a721fcfc34fbecd12db6bf3619108ad96b9b8cd0 Mon Sep 17 00:00:00 2001
-From: Shengjing Zhu <i@zhsj.me>
-Date: Sat, 10 Oct 2026 15:07:20 +0800
-Subject: [PATCH 1/3] feat(desktop): enable hidden titlebar with overlay for
- Linux desktop
-
-Apply Windows-style titleBarStyle 'hidden' with titleBarOverlay
-to Linux (non-darwin) platforms in main window, welcome window,
-and preload titlebar marker.
-
-Assisted-by: Trae:DeepSeek-V4-Pro
----
- apps/desktop/src/main.ts            | 6 +++---
- apps/desktop/src/preload-windows.ts | 2 +-
- 2 files changed, 4 insertions(+), 4 deletions(-)
-
-diff --git a/apps/desktop/src/main.ts b/apps/desktop/src/main.ts
-index ede9ee2cb1..552c066e9b 100644
---- a/apps/desktop/src/main.ts
-+++ b/apps/desktop/src/main.ts
-@@ -272,7 +272,7 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
-     minWidth: 520,
-     minHeight: 600,
-     show,
--    ...(process.platform === 'win32' && primary ? {
-+    ...(process.platform !== 'darwin' && primary ? {
-       backgroundColor: chromeFallbackFill(),
-       titleBarStyle: 'hidden' as const,
-       titleBarOverlay: { height: WINDOWS_TITLEBAR_HEIGHT, color: chromeFallbackFill(),
-@@ -306,7 +306,7 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
-     if (['http:', 'https:'].includes(new URL(url).protocol)) void shell.openExternal(url)
-     return { action: 'deny' }
-   })
--  if (process.platform === 'darwin' || process.platform === 'win32') {
-+  {
-     // Fullscreen hides native window controls; overlays drop their caption clearance.
-     const sendFullscreen = (): void => {
-       if (!window.isDestroyed()) window.webContents.send(DESKTOP_IPC.windowFullscreen, window.isFullScreen())
-@@ -1354,7 +1354,7 @@ async function main(): Promise<void> {
-     ...(process.platform === 'win32' ? { icon: nativeImage.createFromPath(trayIconPath) } : {}),
-   })
- 
--  if (process.platform === 'win32') {
-+  if (process.platform !== 'darwin') {
-     ipcMain.handle(DESKTOP_IPC.windowsMenu, (event, name: unknown, x: unknown, y: unknown) => {
-       assertDesktopSender(event, ['app'])
-       if (mainWindow === undefined || event.sender !== mainWindow.webContents
-diff --git a/apps/desktop/src/preload-windows.ts b/apps/desktop/src/preload-windows.ts
-index 5b9ed75661..ac92a33672 100644
---- a/apps/desktop/src/preload-windows.ts
-+++ b/apps/desktop/src/preload-windows.ts
-@@ -6,7 +6,7 @@ import { installWindowsMenu } from './preload-menu.ts'
- 
- /** Install the Windows-only titlebar marker and observe application language and palette changes. */
- export function syncWindowsAppearance(): void {
--  if (process.platform !== 'win32') return
-+  if (process.platform === 'darwin') return
-   const mark = (): void => {
-     const root = document.documentElement
-     root.dataset.windowsTitlebar = ''
--- 
-2.53.0
-
-
-From 6520144b8edcfdac528d39d6b89bf0008fca2b13 Mon Sep 17 00:00:00 2001
-From: Shengjing Zhu <i@zhsj.me>
-Date: Sun, 11 Oct 2026 03:40:19 +0800
-Subject: [PATCH 2/3] feat(desktop): enable system tray icon on Linux
-
-Extend the DesktopTray from Windows-only to all non-macOS platforms so
-the tray icon is always present on Linux as well.  Use icon.png for
-the tray icon on Linux because Electron nativeImage does not support
-ICO format on that platform.  Also extend backgroundNotice
-(close-to-tray confirmation) to non-macOS platforms.
-
-Assisted-by: Trae:DeepSeek-V4-Pro
----
- apps/desktop/src/main.ts | 7 ++++---
- 1 file changed, 4 insertions(+), 3 deletions(-)
-
-diff --git a/apps/desktop/src/main.ts b/apps/desktop/src/main.ts
-index 552c066e9b..b6d8cc290a 100644
---- a/apps/desktop/src/main.ts
-+++ b/apps/desktop/src/main.ts
-@@ -1329,15 +1329,16 @@ async function main(): Promise<void> {
-     tray?.relabel()
-   }
-   refreshApplicationMenu()
--  const trayIconPath = development ? join(app.getAppPath(), 'resources', 'tray-windows.ico') : join(process.resourcesPath, 'tray.ico')
--  if (process.platform === 'win32') {
-+  const trayIconPath = development ? join(app.getAppPath(), 'resources', 'tray-windows.ico')
-+    : join(process.resourcesPath, process.platform === 'win32' ? 'tray.ico' : 'icon.png')
-+  if (process.platform !== 'darwin') {
-     // The tray is the way back to a hidden window; without it, relaunching the application still focuses it.
-     try {
-       tray = new DesktopTray({ iconPath: trayIconPath, locale: currentDesktopLocale,
-         open: () => { focusPrimaryWindow() }, quit: () => { app.quit() } })
-     } catch (error) { console.warn('desktop tray: unavailable', error) }
-   }
--  const backgroundNotice = process.platform === 'win32'
-+  const backgroundNotice = process.platform !== 'darwin'
-     ? new DesktopBackgroundNotice({ markerPath: join(app.getPath('userData'), 'background-close-confirmed'),
-       locale: () => locale, show: ordinaryMessageBox, focus: () => { updateDialog.focus() } })
-     : undefined
--- 
-2.53.0
-
-
-From fa83621ec8b3b738f64575044b2fca7a8f775ac3 Mon Sep 17 00:00:00 2001
+From 19ef60eaab249586f7f62614b4f2dd9281865881 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Fri, 20 Nov 2026 04:40:45 +0800
-Subject: [PATCH 3/3] feat(desktop): check Flatpak updates through the Flatpak
+Subject: [PATCH] feat(desktop): check Flatpak updates through the Flatpak
  portal
 
 Linux ships without an update feed, so the check prompt had nothing to
@@ -126,10 +18,10 @@ Assisted-by: CodeBuddy:DeepSeek-V4.1-Flash
  create mode 100644 apps/desktop/src/update-flatpak.ts
 
 diff --git a/apps/desktop/src/main.ts b/apps/desktop/src/main.ts
-index b6d8cc290a..7907c31cb8 100644
+index 5d5d267fdd..c68e555eb8 100644
 --- a/apps/desktop/src/main.ts
 +++ b/apps/desktop/src/main.ts
-@@ -53,6 +53,7 @@ import { openWelcomeWindow } from './welcome-window.ts'
+@@ -54,6 +54,7 @@ import { openWelcomeWindow } from './welcome-window.ts'
  import { WELCOME_IPC, needsWelcome, type WelcomeNotice } from './welcome-api.ts'
  import { connectDesktopWelcome, type DesktopWelcomeBackend } from './welcome-backend.ts'
  import { DesktopUpdateJournal } from './update-journal.ts'
@@ -137,7 +29,7 @@ index b6d8cc290a..7907c31cb8 100644
  import { DesktopUpdatePreparationError } from './update-error.ts'
  import { DesktopUpdateSchedule, resolveDesktopUpdateScheduleConfig } from './update-schedule.ts'
  import { desktopUpdateErrorSummary, presentDesktopUpdate } from './update-presentation.ts'
-@@ -805,6 +806,12 @@ async function main(): Promise<void> {
+@@ -845,6 +846,12 @@ async function main(): Promise<void> {
    )
  
    if (initialChannel.kind === 'error') updates.suspendConfiguration(initialChannel.error.path)
@@ -150,7 +42,7 @@ index b6d8cc290a..7907c31cb8 100644
    const publishChannel = (state: DesktopChannelState): DesktopChannelState => {
      channelState = state
      for (const window of BrowserWindow.getAllWindows()) {
-@@ -1090,8 +1097,17 @@ async function main(): Promise<void> {
+@@ -1131,8 +1138,17 @@ async function main(): Promise<void> {
  
    let promptOperation: Promise<void> | undefined
    let policyAuthenticationQueued = false
@@ -168,7 +60,7 @@ index b6d8cc290a..7907c31cb8 100644
      if (channelState?.error !== undefined) {
        return showConfigurationError()
      }
-@@ -1238,6 +1254,7 @@ async function main(): Promise<void> {
+@@ -1279,6 +1295,7 @@ async function main(): Promise<void> {
    app.on('will-quit', () => {
      updateSchedule.dispose()
      powerMonitor.off('resume', automaticCheck)
