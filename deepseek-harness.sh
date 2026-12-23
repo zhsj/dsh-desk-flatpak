@@ -4,6 +4,9 @@ shopt -s nullglob
 
 export DSH_HOME="${XDG_DATA_HOME}/dsh"
 
+# For @deepseek-ai/dsh-experimental-worktree
+export PATH="/app/main/resources/runtime/primary-runtime/dependencies/node/bin${PATH:+:$PATH}"
+
 PYTHON_SITEDIR=$(python3 <<EOFPYTHON
 import os
 import site
