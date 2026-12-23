@@ -1,7 +1,7 @@
 From 19ef60eaab249586f7f62614b4f2dd9281865881 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Fri, 20 Nov 2026 04:40:45 +0800
-Subject: [PATCH] feat(desktop): check Flatpak updates through the Flatpak
+Subject: [PATCH 1/2] feat(desktop): check Flatpak updates through the Flatpak
  portal
 
 Linux ships without an update feed, so the check prompt had nothing to
@@ -532,6 +532,34 @@ index 0000000000..b58f16101e
 +    cancelId: 0,
 +  }
 +}
+-- 
+2.53.0
+
+
+From ea7004014161ebaf51cc027ec499b9541b7991c9 Mon Sep 17 00:00:00 2001
+From: Shengjing Zhu <i@zhsj.me>
+Date: Thu, 24 Dec 2026 04:20:28 +0800
+Subject: [PATCH 2/2] feat(desktop): print the runtime pnpm lockfile
+
+Assisted-by: DeepSeek Harness:deepseek-v4.1-flash-1214
+---
+ apps/desktop/scripts/prepare-dsh.ts | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/apps/desktop/scripts/prepare-dsh.ts b/apps/desktop/scripts/prepare-dsh.ts
+index ab38e47aa3..1fabdb4bf6 100644
+--- a/apps/desktop/scripts/prepare-dsh.ts
++++ b/apps/desktop/scripts/prepare-dsh.ts
+@@ -145,6 +145,9 @@ async function main(): Promise<void> {
+     verifyRuntimePatches(BUILD_ROOT, patches)
+     const lockfile = readFileSync(join(BUILD_ROOT, 'pnpm-lock.yaml'), 'utf8')
+     console.log(`desktop runtime: lockfile sha256 ${createHash('sha256').update(lockfile).digest('hex')}`)
++    console.log('DSH_RUNTIME_LOCKFILE_BEGIN')
++    for (const line of lockfile.replace(/\n$/u, '').split('\n')) console.log(`DSH_RUNTIME_LOCKFILE|${line}`)
++    console.log('DSH_RUNTIME_LOCKFILE_END')
+     verifyDesktopCoreLockfile(
+       lockfile,
+       readDesktopCorePackageSet(BUILD_ROOT, release.version),
 -- 
 2.53.0
 
