@@ -1,4 +1,4 @@
-From 19ef60eaab249586f7f62614b4f2dd9281865881 Mon Sep 17 00:00:00 2001
+From 018267c342dda4e3175b580e0a5f8f8340a1c8bc Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Fri, 20 Nov 2026 04:40:45 +0800
 Subject: [PATCH 1/2] feat(desktop): check Flatpak updates through the Flatpak
@@ -536,7 +536,7 @@ index 0000000000..b58f16101e
 2.53.0
 
 
-From ea7004014161ebaf51cc027ec499b9541b7991c9 Mon Sep 17 00:00:00 2001
+From 8cd9921b96ac8ca78d702fdfb8e2809980939dd3 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Thu, 24 Dec 2026 04:20:28 +0800
 Subject: [PATCH 2/2] feat(desktop): print the runtime pnpm lockfile

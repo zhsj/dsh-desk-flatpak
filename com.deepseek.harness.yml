@@ -84,8 +84,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/deepseek-ai/deepseek-harness.git
-        tag: dsh-v0.4.0-alpha.1
-        commit: e018ed8b99eca2bef24dcd5299146e4e9ab002c4
+        tag: dsh-v0.4.0-alpha.2
+        commit: 22f5e5ba5fe4990824a6d5101e75d752763d9ac0
         dest: deepseek-harness
       - type: patch
         paths:
