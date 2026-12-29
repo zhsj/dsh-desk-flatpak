@@ -1,4 +1,4 @@
-From 5ae1ef1cc5093a743eb96bd58423ac2cababca7f Mon Sep 17 00:00:00 2001
+From 41e7503eadd95e3e259934eb85e2cc18b37e6040 Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Fri, 20 Nov 2026 04:40:45 +0800
 Subject: [PATCH 1/2] feat(desktop): check Flatpak updates through the Flatpak
@@ -18,10 +18,10 @@ Assisted-by: CodeBuddy:DeepSeek-V4.1-Flash
  create mode 100644 apps/desktop/src/update-flatpak.ts
 
 diff --git a/apps/desktop/src/main.ts b/apps/desktop/src/main.ts
-index 5d5d267fdd..c68e555eb8 100644
+index cf813b0b30..64595455f6 100644
 --- a/apps/desktop/src/main.ts
 +++ b/apps/desktop/src/main.ts
-@@ -54,6 +54,7 @@ import { openWelcomeWindow } from './welcome-window.ts'
+@@ -55,6 +55,7 @@ import { openWelcomeWindow } from './welcome-window.ts'
  import { WELCOME_IPC, needsWelcome, type WelcomeNotice } from './welcome-api.ts'
  import { connectDesktopWelcome, type DesktopWelcomeBackend } from './welcome-backend.ts'
  import { DesktopUpdateJournal } from './update-journal.ts'
@@ -29,7 +29,7 @@ index 5d5d267fdd..c68e555eb8 100644
  import { DesktopUpdatePreparationError } from './update-error.ts'
  import { DesktopUpdateSchedule, resolveDesktopUpdateScheduleConfig } from './update-schedule.ts'
  import { desktopUpdateErrorSummary, presentDesktopUpdate } from './update-presentation.ts'
-@@ -845,6 +846,12 @@ async function main(): Promise<void> {
+@@ -850,6 +851,12 @@ async function main(): Promise<void> {
    )
  
    if (initialChannel.kind === 'error') updates.suspendConfiguration(initialChannel.error.path)
@@ -42,7 +42,7 @@ index 5d5d267fdd..c68e555eb8 100644
    const publishChannel = (state: DesktopChannelState): DesktopChannelState => {
      channelState = state
      for (const window of BrowserWindow.getAllWindows()) {
-@@ -1131,8 +1138,17 @@ async function main(): Promise<void> {
+@@ -1136,8 +1143,17 @@ async function main(): Promise<void> {
  
    let promptOperation: Promise<void> | undefined
    let policyAuthenticationQueued = false
@@ -60,7 +60,7 @@ index 5d5d267fdd..c68e555eb8 100644
      if (channelState?.error !== undefined) {
        return showConfigurationError()
      }
-@@ -1279,6 +1295,7 @@ async function main(): Promise<void> {
+@@ -1284,6 +1300,7 @@ async function main(): Promise<void> {
    app.on('will-quit', () => {
      updateSchedule.dispose()
      powerMonitor.off('resume', automaticCheck)
@@ -536,7 +536,7 @@ index 0000000000..b58f16101e
 2.53.0
 
 
-From 77d989694dc4c41e33debbd7e4d95a0183878a47 Mon Sep 17 00:00:00 2001
+From b1dbdc7aca59532482830f5d875885d5b0e56caf Mon Sep 17 00:00:00 2001
 From: Shengjing Zhu <i@zhsj.me>
 Date: Thu, 24 Dec 2026 04:20:28 +0800
 Subject: [PATCH 2/2] feat(desktop): print the runtime pnpm lockfile
